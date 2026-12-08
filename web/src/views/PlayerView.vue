@@ -54,6 +54,7 @@
               :image-url="activity.imageURL"
               :activity-name="activity.name"
               :activity-id="activity.id"
+              :op-type-id="opType.id"
               :player-id="player.id"
               :ready="isInitialUpdateDone"
               @select-report="onSelectReport"

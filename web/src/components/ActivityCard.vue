@@ -3,6 +3,27 @@
     <div class="activity-card-new__banner" :style="{ backgroundImage: `url(${imageUrl})` }">
       <div class="activity-card-new__label-row">
         <div class="activity-card-new__title">{{ activityName }}</div>
+        <div
+          v-if="conquestTags.length"
+          class="activity-card-new__tags"
+          aria-label="Conquest achievements"
+        >
+          <v-chip
+            v-for="tag in conquestTags"
+            :key="tag.label"
+            :to="`/activityreport/${tag.reportId}`"
+            :title="tag.description"
+            :aria-label="`${tag.label}: ${tag.description}. View activity report`"
+            :prepend-icon="
+              tag.label === 'Solo' ? 'mdi-account-outline' : 'mdi-account-multiple-outline'
+            "
+            color="primary"
+            size="small"
+            variant="tonal"
+          >
+            {{ tag.label }}
+          </v-chip>
+        </div>
       </div>
     </div>
     <div class="activity-card-new__body">
@@ -120,11 +141,13 @@ import { computed, ref, watch, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { usePlayerReportsForActivity } from '@/hooks'
 import type { ActivityReportDTO } from '@/api/models'
+import { getConquestTags } from '@/utils/conquestTags'
 
 const props = defineProps<{
   imageUrl: string
   activityName: string
   activityId: string
+  opTypeId?: number
   playerId: string
   ready?: boolean
 }>()
@@ -170,6 +193,7 @@ const completedReports = computed(() => {
 })
 
 const totalClears = computed(() => completedReports.value.length)
+const conquestTags = computed(() => getConquestTags(props.opTypeId, completedReports.value))
 
 function formatDurationDetailed(seconds: number | undefined) {
   if (seconds == null || isNaN(seconds) || seconds <= 0) return '-'
@@ -492,6 +516,13 @@ onBeforeUnmount(() => {
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
   text-align: center;
   width: 100%;
+}
+.activity-card-new__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
 }
 .activity-card-new__body {
   padding: 0.75rem 0.85rem 1rem;

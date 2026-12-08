@@ -10,6 +10,7 @@ export interface ActivityReportDTO {
   playerId: string
   activityId: string
   completed: boolean
+  playerCount?: number | null
   duration: string
   player?: PlayerDTO
 }
